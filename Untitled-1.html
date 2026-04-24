@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hız Testi: Kelime Avcısı</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #121212;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+#game-container {
+    background: #1e1e1e;
+    padding: 40px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.word-display {
+    font-size: 2.5rem;
+    color: #00d2ff;
+    margin: 20px 0;
+    min-height: 60px;
+}
+
+#input-box {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.2rem;
+    border-radius: 10px;
+    border: 2px solid #333;
+    background: #252525;
+    color: white;
+}
+
+#input-box:focus { border-color: #00d2ff; }
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.time-select {
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #333;
+    color: white;
+    border-radius: 5px;
+}
+
+.btn {
+    background: #00d2ff;
+    color: #000;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.score-board {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 25px;
+    text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game-container">
+<h2>Hız Testi</h2>
+
+<!-- SETUP -->
+<div id="setup-area">
+    <input type="text" id="start-name" placeholder="Adınızı yazın..."
+    style="padding:10px; width:60%; border:none; border-radius:5px; margin-bottom:10px;">
+
+    <br>
+
+    <select id="time-limit" class="time-select">
+        <option value="15">15 Saniye</option>
+        <option value="30">30 Saniye</option>
+        <option value="60">60 Saniye</option>
+    </select>
+
+    <br>
+    <button class="btn" onclick="startGame()">Başla!</button>
+</div>
+
+<!-- GAME -->
+<div id="game-area" style="display:none;">
+    <div class="stats">
+        <span>Süre: <span id="time-left">0</span>s</span>
+        <span>Skor: <span id="current-score">0</span></span>
+    </div>
+
+    <div class="word-display" id="target-word">hazır mısın?</div>
+
+    <input type="text" id="input-box" placeholder="Yaz..." autocomplete="off">
+</div>
+
+<!-- RESULT -->
+<div id="result-area" style="display:none;">
+    <h3>Süre Bitti!</h3>
+    <p id="final-result" style="font-size:1.5rem;"></p>
+
+    <!-- LEADERBOARD -->
+    <div class="score-board">
+        <h4>🏆 En İyi Skorlar</h4>
+        <div id="leaderboard"></div>
+    </div>
+
+    <button class="btn" onclick="location.reload()">Tekrar Dene</button>
+</div>
+</div>
+
+<script>
+
+const words = ["Halilovic","ekran","klavye","yazılım","hızlı","gelecek","kodlama","türkiye","teknoloji","başarı","performans","öğrenmek","gelişim","web","tasarım","zeka","verimli","fokus","hız","sistem"];
+
+let timer;
+let timeLeft;
+let score = 0;
+let isPlaying = false;
+let playerName = "";
+
+const inputBox = document.getElementById('input-box');
+const wordDisplay = document.getElementById('target-word');
+const scoreDisplay = document.getElementById('current-score');
+const timeDisplay = document.getElementById('time-left');
+
+function startGame() {
+    playerName = document.getElementById('start-name').value.trim();
+
+    if (!playerName) {
+        alert("İsim gir!");
+        return;
+    }
+
+    timeLeft = parseInt(document.getElementById('time-limit').value);
+    score = 0;
+    isPlaying = true;
+
+    document.getElementById('setup-area').style.display = 'none';
+    document.getElementById('game-area').style.display = 'block';
+
+    scoreDisplay.innerText = score;
+    timeDisplay.innerText = timeLeft;
+
+    inputBox.value = "";
+    inputBox.focus();
+
+    newWord();
+    startTimer();
+}
+
+function newWord() {
+    const r = Math.floor(Math.random() * words.length);
+    wordDisplay.innerText = words[r];
+}
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        timeDisplay.innerText = timeLeft;
+        if (timeLeft <= 0) endGame();
+    }, 1000);
+}
+
+inputBox.addEventListener('input', () => {
+    if (!isPlaying) return;
+
+    if (inputBox.value.trim().toLowerCase() === wordDisplay.innerText.toLowerCase()) {
+        score++;
+        scoreDisplay.innerText = score;
+        inputBox.value = "";
+        newWord();
+    }
+});
+
+function endGame() {
+    clearInterval(timer);
+    isPlaying = false;
+
+    document.getElementById('game-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'block';
+
+    document.getElementById('final-result').innerText =
+        `Skorun: ${score}`;
+
+    saveResult(); // 🔥 OTOMATİK KAYIT
+    displayLeaderboard();
+}
+
+function saveResult() {
+    let data = JSON.parse(localStorage.getItem('typingScores')) || [];
+
+    const index = data.findIndex(p => p.name === playerName);
+
+    if (index !== -1) {
+        if (score > data[index].score) {
+            data[index].score = score;
+        }
+    } else {
+        data.push({ name: playerName, score: score });
+    }
+
+    data.sort((a,b) => b.score - a.score);
+
+    localStorage.setItem('typingScores', JSON.stringify(data.slice(0,5)));
+}
+
+function displayLeaderboard() {
+    let data = JSON.parse(localStorage.getItem('typingScores')) || [];
+
+    document.getElementById('leaderboard').innerHTML =
+        data.length
+        ? data.map((p,i)=>`
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:5px 0;">
+                <span>${i+1}. ${p.name}</span>
+                <span>${p.score}</span>
+            </div>
+        `).join("")
+        : "Henüz skor yok";
+}
+
+</script>
+
+</body>
+</html>
