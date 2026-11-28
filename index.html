@@ -1,243 +1,590 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hız Testi: Kelime Avcısı</title>
+<title>Windows 11</title>
 
 <style>
-body {
-    font-family: 'Segoe UI', sans-serif;
-    background: #121212;
-    color: #fff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ overflow:hidden;
+ font-family:"Segoe UI",Arial;
+ color:white;
+ background:#071a36;
 }
 
-#game-container {
-    background: #1e1e1e;
-    padding: 40px;
-    border-radius: 20px;
-    width: 100%;
-    max-width: 500px;
-    text-align: center;
+.desktop{
+ height:100vh;
+ position:relative;
+ background:
+ radial-gradient(ellipse at 70% 35%,#0877a9,transparent 45%),
+ radial-gradient(ellipse at 30% 70%,#123d91,transparent 50%),
+ linear-gradient(135deg,#06132e,#0876a0);
 }
 
-.word-display {
-    font-size: 2.5rem;
-    color: #00d2ff;
-    margin: 20px 0;
-    min-height: 60px;
+.icons{
+ display:flex;
+ flex-direction:column;
+ padding:12px;
+ gap:10px;
+ width:100px;
 }
 
-#input-box {
-    width: 100%;
-    padding: 15px;
-    font-size: 1.2rem;
-    border-radius: 10px;
-    border: 2px solid #333;
-    background: #252525;
-    color: white;
+.icon{
+ width:85px;
+ min-height:78px;
+ text-align:center;
+ font-size:12px;
+ cursor:pointer;
+ padding:7px;
+ border:1px solid transparent;
+ border-radius:4px;
 }
 
-#input-box:focus { border-color: #00d2ff; }
-
-.stats {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 20px;
-    font-weight: bold;
+.icon:hover{
+ background:#ffffff25;
+ border-color:#ffffff55;
 }
 
-.time-select {
-    margin-bottom: 10px;
-    padding: 10px;
-    background: #333;
-    color: white;
-    border-radius: 5px;
+.icon span{
+ display:block;
+ font-size:34px;
+ margin-bottom:5px;
 }
 
-.btn {
-    background: #00d2ff;
-    color: #000;
-    padding: 12px 25px;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 15px;
+.taskbar{
+ position:absolute;
+ bottom:0;
+ width:100%;
+ height:55px;
+ background:#17283bdc;
+ backdrop-filter:blur(20px);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:19px;
+ border-top:1px solid #ffffff33;
 }
 
-.score-board {
-    background: rgba(255,255,255,0.05);
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 25px;
-    text-align: left;
+.task-icon{
+ font-size:24px;
+ cursor:pointer;
 }
+
+.clock{
+ position:absolute;
+ right:15px;
+ font-size:12px;
+ text-align:right;
+}
+
+.start-menu{
+ display:none;
+ position:absolute;
+ bottom:65px;
+ left:50%;
+ transform:translateX(-50%);
+ width:330px;
+ padding:20px;
+ background:#1c2c40f5;
+ border:1px solid #ffffff44;
+ border-radius:12px;
+ z-index:5;
+}
+
+.app{
+ padding:12px;
+ cursor:pointer;
+ border-radius:5px;
+}
+
+.app:hover{
+ background:#ffffff22;
+}
+
+.window{
+ display:none;
+ position:absolute;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ width:min(620px,95vw);
+ max-height:80vh;
+ overflow:auto;
+ background:#17202c;
+ border:1px solid #ffffff44;
+ border-radius:9px;
+ box-shadow:0 15px 60px #0009;
+ z-index:3;
+}
+
+.titlebar{
+ height:42px;
+ background:#263546;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 13px;
+ font-size:13px;
+ position:sticky;
+ top:0;
+ z-index:2;
+}
+
+.close{
+ cursor:pointer;
+ padding:5px 10px;
+}
+
+.close:hover{background:#d22}
+
+.content{padding:22px}
+
+.file{
+ padding:14px;
+ background:#273646;
+ margin:9px 0;
+ border-radius:5px;
+ cursor:pointer;
+}
+
+.file:hover{background:#354c65}
+
+.warning{text-align:center;color:#ff4444}
+
+.progress{
+ height:22px;
+ background:#303944;
+ margin-top:20px;
+ border-radius:4px;
+ overflow:hidden;
+}
+
+.bar{
+ width:0%;
+ height:100%;
+ background:#ed2929;
+ transition:width .2s;
+}
+
+.logs{
+ height:125px;
+ overflow:auto;
+ background:#080c12;
+ padding:10px;
+ font-family:Consolas,monospace;
+ font-size:12px;
+ color:#ff7777;
+ line-height:1.8;
+ margin-top:15px;
+}
+
+.btn{
+ background:#b90000;
+ color:white;
+ border:0;
+ padding:12px;
+ width:100%;
+ cursor:pointer;
+ margin-top:15px;
+}
+
+.btn:hover{background:#e22}
+
+.error{
+ text-align:center;
+ padding:30px;
+}
+
+.error h2{color:#ff3e3e}
+
+.fake-input{
+ width:100%;
+ padding:12px;
+ background:#293747;
+ color:white;
+ border:1px solid #526477;
+ margin-top:10px;
+ font-size:16px;
+ outline:none;
+}
+
+.fake-input:focus{border-color:#269bff}
+
 </style>
 </head>
 
 <body>
 
-<div id="game-container">
-<h2>Hız Testi</h2>
+<div class="desktop">
 
-<!-- SETUP -->
-<div id="setup-area">
-    <input type="text" id="start-name" placeholder="Adınızı yazın..."
-    style="padding:10px; width:60%; border:none; border-radius:5px; margin-bottom:10px;">
+<!-- MASAÜSTÜ -->
+<div class="icons">
 
-    <br>
+ <div class="icon" onclick="openApp('files')">
+  <span>📁</span>Dosyalarım
+ </div>
 
-    <select id="time-limit" class="time-select">
-        <option value="15">15 Saniye</option>
-        <option value="30">30 Saniye</option>
-        <option value="60">60 Saniye</option>
-    </select>
+ <div class="icon" onclick="openApp('browser')">
+  <span>🌐</span>Tarayıcı
+ </div>
 
-    <br>
-    <button class="btn" onclick="startGame()">Başla!</button>
+ <div class="icon" onclick="openApp('defender')">
+  <span>🛡️</span>Defender
+ </div>
+
+ <div class="icon" onclick="openApp('settings')">
+  <span>⚙️</span>Ayarlar
+ </div>
+
+ <div class="icon" onclick="openApp('recycle')">
+  <span>🗑️</span>Geri Dönüşüm
+ </div>
+
 </div>
 
-<!-- GAME -->
-<div id="game-area" style="display:none;">
-    <div class="stats">
-        <span>Süre: <span id="time-left">0</span>s</span>
-        <span>Skor: <span id="current-score">0</span></span>
-    </div>
-
-    <div class="word-display" id="target-word">hazır mısın?</div>
-
-    <input type="text" id="input-box" placeholder="Yaz..." autocomplete="off">
+<!-- BAŞLAT MENÜSÜ -->
+<div class="start-menu" id="startMenu">
+ <h3>⊞ Başlat</h3>
+ <hr>
+ <div class="app" onclick="openApp('files')">📁 Dosyalarım</div>
+ <div class="app" onclick="openApp('browser')">🌐 Tarayıcı</div>
+ <div class="app" onclick="openApp('defender')">🛡️ Windows Defender</div>
+ <div class="app" onclick="openApp('settings')">⚙️ Ayarlar</div>
+ <div class="app" onclick="openApp('recycle')">🗑️ Geri Dönüşüm</div>
 </div>
 
-<!-- RESULT -->
-<div id="result-area" style="display:none;">
-    <h3>Süre Bitti!</h3>
-    <p id="final-result" style="font-size:1.5rem;"></p>
+<!-- DOSYALAR -->
+<div class="window" id="files">
+ <div class="titlebar">
+  <span>📁 Dosya Gezgini</span>
+  <span class="close" onclick="closeApp('files')">✕</span>
+ </div>
 
-    <!-- LEADERBOARD -->
-    <div class="score-board">
-        <h4>🏆 En İyi Skorlar</h4>
-        <div id="leaderboard"></div>
-    </div>
+ <div class="content">
+  <p>Bu Bilgisayar / Masaüstü</p>
+  <hr>
 
-    <button class="btn" onclick="location.reload()">Tekrar Dene</button>
+  <div class="file" onclick="openApp('folder')">
+   📁 URAL'IN İFŞALARI
+  </div>
+
+  <div class="file" onclick="showError('Dosya açılamadı!')">
+   📄 Gizli_Dosyalar.txt
+  </div>
+ </div>
 </div>
+
+<!-- URAL KLASÖRÜ -->
+<div class="window" id="folder">
+ <div class="titlebar">
+  <span>📁 URAL'IN İFŞALARI</span>
+  <span class="close" onclick="closeApp('folder')">✕</span>
+ </div>
+
+ <div class="content">
+
+  <div class="file" onclick="openApp('password')">
+   📹 URAL KAMERA.mp4
+  </div>
+
+  <div class="file" onclick="showError('Dosya virüs nedeniyle açılamıyor!')">
+   📄 URAL_GIZLI_BILGILER.txt
+  </div>
+
+  <div class="file" onclick="showError('Erişim reddedildi!')">
+   🖼️ URAL_FOTOĞRAFLAR
+  </div>
+
+  <p style="color:#aaa;font-size:12px">
+   3 öğe • Erişim korumalı
+  </p>
+ </div>
+</div>
+
+<!-- ŞİFRE EKRANI -->
+<div class="window" id="password">
+ <div class="titlebar">
+  <span>🔒 Windows Güvenlik</span>
+  <span class="close" onclick="closeApp('password')">✕</span>
+ </div>
+
+ <div class="content" style="text-align:center">
+
+  <div style="font-size:45px">🔐</div>
+
+  <h2 style="color:#ff4444">
+   ERİŞİM İÇİN ŞİFRE GEREKLİ
+  </h2>
+
+  <p>URAL KAMERA.mp4 dosyasını açmak için şifre girin.</p>
+
+  <input
+   id="pass"
+   type="password"
+   placeholder="Şifreyi gir..."
+   class="fake-input"
+   onkeydown="if(event.key==='Enter')checkPassword()"
+  >
+
+  <button class="btn" onclick="checkPassword()">
+   DOSYAYI AÇ
+  </button>
+
+  <p id="passError" style="color:#ff4444"></p>
+
+ </div>
+</div>
+
+<!-- TARAYICI -->
+<div class="window" id="browser">
+ <div class="titlebar">
+  <span>🌐 İnternet Tarayıcısı</span>
+  <span class="close" onclick="closeApp('browser')">✕</span>
+ </div>
+
+ <div class="content">
+  <h2>🌐 Web Tarayıcısı</h2>
+
+  <input class="fake-input"
+   placeholder="Adres veya arama yazın..."
+   id="address">
+
+  <button class="btn" onclick="showError('Tarayıcı başlatılamadı! Şüpheli yazılım tespit edildi.')">
+   Siteye Git
+  </button>
+
+  <div class="warning">
+   <h3>⚠ Güvenlik kontrolü bekleniyor</h3>
+  </div>
+ </div>
+</div>
+
+<!-- DEFENDER -->
+<div class="window" id="defender">
+ <div class="titlebar">
+  <span>🛡️ Windows Defender</span>
+  <span class="close" onclick="closeApp('defender')">✕</span>
+ </div>
+
+ <div class="content">
+  <h1 class="warning">⚠ GÜVENLİK TEHDİDİ</h1>
+
+  <p class="warning">
+   Sisteminizde şüpheli dosyalar bulundu.
+  </p>
+
+  <div class="progress">
+   <div class="bar" id="bar"></div>
+  </div>
+
+  <p id="percent" style="text-align:center">%0</p>
+
+  <div class="logs" id="logs">
+   Güvenlik sistemi hazır...
+  </div>
+
+  <button class="btn" id="scanButton" onclick="scan()">
+   SİSTEMİ TARA
+  </button>
+ </div>
+</div>
+
+<!-- AYARLAR -->
+<div class="window" id="settings">
+ <div class="titlebar">
+  <span>⚙️ Windows Ayarları</span>
+  <span class="close" onclick="closeApp('settings')">✕</span>
+ </div>
+
+ <div class="content">
+  <h2>Ayarlar</h2>
+
+  <div class="file" onclick="showError('Güvenlik nedeniyle ayarlara erişilemiyor!')">
+   🛡️ Gizlilik ve Güvenlik
+  </div>
+
+  <div class="file" onclick="showError('Sistem ayarları geçici olarak kilitlendi!')">
+   💻 Sistem
+  </div>
+
+  <div class="file" onclick="showError('Ağ bağlantısı tehdit nedeniyle engellendi!')">
+   🌐 Ağ ve İnternet
+  </div>
+ </div>
+</div>
+
+<!-- GERİ DÖNÜŞÜM -->
+<div class="window" id="recycle">
+ <div class="titlebar">
+  <span>🗑️ Geri Dönüşüm Kutusu</span>
+  <span class="close" onclick="closeApp('recycle')">✕</span>
+ </div>
+
+ <div class="content">
+  <p>Geri Dönüşüm Kutusu boş.</p>
+  <p style="color:#aaa;font-size:12px">
+   Bu simülasyonda gerçek dosyalar bulunmaz.
+  </p>
+ </div>
+</div>
+
+<!-- HATA PENCERESİ -->
+<div class="window" id="error">
+ <div class="titlebar">
+  <span>⚠ Windows Güvenlik</span>
+  <span class="close" onclick="closeApp('error')">✕</span>
+ </div>
+
+ <div class="content error">
+  <div style="font-size:45px">🚫</div>
+  <h2>ERİŞİM ENGELLENDİ</h2>
+  <p id="errorText">Şüpheli etkinlik tespit edildi.</p>
+  <button class="btn" onclick="closeApp('error')">TAMAM</button>
+ </div>
+</div>
+
+<!-- GÖREV ÇUBUĞU -->
+<div class="taskbar">
+ <span class="task-icon" onclick="toggleStart()">⊞</span>
+ <span class="task-icon" onclick="openApp('browser')">🌐</span>
+ <span class="task-icon" onclick="openApp('files')">📁</span>
+ <span class="task-icon" onclick="openApp('defender')">🛡️</span>
+ <span class="task-icon" onclick="openApp('settings')">⚙️</span>
+ <span class="clock" id="clock"></span>
+</div>
+
 </div>
 
 <script>
 
-const words = ["Halilovic","ekran","klavye","yazılım","hızlı","gelecek","kodlama","türkiye","teknoloji","başarı","performans","öğrenmek","gelişim","web","tasarım","zeka","verimli","fokus","hız","sistem"];
+// PENCERE AÇMA
+function openApp(id){
+ document.getElementById(id).style.display="block";
+ document.getElementById("startMenu").style.display="none";
 
-let timer;
-let timeLeft;
-let score = 0;
-let isPlaying = false;
-let playerName = "";
-
-const inputBox = document.getElementById('input-box');
-const wordDisplay = document.getElementById('target-word');
-const scoreDisplay = document.getElementById('current-score');
-const timeDisplay = document.getElementById('time-left');
-
-function startGame() {
-    playerName = document.getElementById('start-name').value.trim();
-
-    if (!playerName) {
-        alert("İsim gir!");
-        return;
-    }
-
-    timeLeft = parseInt(document.getElementById('time-limit').value);
-    score = 0;
-    isPlaying = true;
-
-    document.getElementById('setup-area').style.display = 'none';
-    document.getElementById('game-area').style.display = 'block';
-
-    scoreDisplay.innerText = score;
-    timeDisplay.innerText = timeLeft;
-
-    inputBox.value = "";
-    inputBox.focus();
-
-    newWord();
-    startTimer();
+ if(id==="password"){
+  document.getElementById("pass").value="";
+  document.getElementById("passError").innerText="";
+ }
 }
 
-function newWord() {
-    const r = Math.floor(Math.random() * words.length);
-    wordDisplay.innerText = words[r];
+// PENCERE KAPATMA
+function closeApp(id){
+ document.getElementById(id).style.display="none";
 }
 
-function startTimer() {
-    timer = setInterval(() => {
-        timeLeft--;
-        timeDisplay.innerText = timeLeft;
-        if (timeLeft <= 0) endGame();
-    }, 1000);
+// BAŞLAT MENÜSÜ
+function toggleStart(){
+ const menu=document.getElementById("startMenu");
+ menu.style.display=
+ menu.style.display==="block"?"none":"block";
 }
 
-inputBox.addEventListener('input', () => {
-    if (!isPlaying) return;
-
-    if (inputBox.value.trim().toLowerCase() === wordDisplay.innerText.toLowerCase()) {
-        score++;
-        scoreDisplay.innerText = score;
-        inputBox.value = "";
-        newWord();
-    }
-});
-
-function endGame() {
-    clearInterval(timer);
-    isPlaying = false;
-
-    document.getElementById('game-area').style.display = 'none';
-    document.getElementById('result-area').style.display = 'block';
-
-    document.getElementById('final-result').innerText =
-        `Skorun: ${score}`;
-
-    saveResult(); // 🔥 OTOMATİK KAYIT
-    displayLeaderboard();
+// HATA MESAJI
+function showError(message){
+ document.getElementById("errorText").innerText=message;
+ openApp("error");
 }
 
-function saveResult() {
-    let data = JSON.parse(localStorage.getItem('typingScores')) || [];
+// ŞİFRE KONTROLÜ
+function checkPassword(){
 
-    const index = data.findIndex(p => p.name === playerName);
+ const password=document.getElementById("pass").value;
+ const error=document.getElementById("passError");
 
-    if (index !== -1) {
-        if (score > data[index].score) {
-            data[index].score = score;
-        }
-    } else {
-        data.push({ name: playerName, score: score });
-    }
+ if(password==="1234"){
 
-    data.sort((a,b) => b.score - a.score);
+  error.innerText="⚠ ŞİFRE KABUL EDİLDİ! Dosyada tehdit tespit edildi.";
 
-    localStorage.setItem('typingScores', JSON.stringify(data.slice(0,5)));
+  setTimeout(()=>{
+   closeApp("password");
+   showError("⚠ URAL KAMERA dosyası açılamadı! Sahte güvenlik engeli.");
+  },1800);
+
+ }else{
+
+  error.innerText="❌ Hatalı şifre! Tekrar deneyin.";
+
+ }
+
 }
 
-function displayLeaderboard() {
-    let data = JSON.parse(localStorage.getItem('typingScores')) || [];
+// SAAT
+function updateClock(){
 
-    document.getElementById('leaderboard').innerHTML =
-        data.length
-        ? data.map((p,i)=>`
-            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding:5px 0;">
-                <span>${i+1}. ${p.name}</span>
-                <span>${p.score}</span>
-            </div>
-        `).join("")
-        : "Henüz skor yok";
+ document.getElementById("clock").innerHTML=
+ new Date().toLocaleTimeString("tr-TR",{
+  hour:"2-digit",
+  minute:"2-digit"
+ })+
+ "<br>"+
+ new Date().toLocaleDateString("tr-TR");
+
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+// SAHTE VİRÜS TARAMASI
+let scanning=false;
+
+function scan(){
+
+ if(scanning)return;
+ scanning=true;
+
+ let progress=0;
+
+ const bar=document.getElementById("bar");
+ const percent=document.getElementById("percent");
+ const logs=document.getElementById("logs");
+ const button=document.getElementById("scanButton");
+
+ button.disabled=true;
+ button.innerText="TARAMA DEVAM EDİYOR...";
+
+ const messages=[
+ "Sistem dosyaları kontrol ediliyor...",
+ "C:/Windows/System32 taranıyor...",
+ "Şüpheli dosya bulundu...",
+ "Güvenlik tehdidi analiz ediliyor...",
+ "Tarayıcı verileri kontrol ediliyor...",
+ "Bilinmeyen işlem tespit edildi...",
+ "Kritik güvenlik uyarısı oluşturuldu...",
+ "Sistem güvenliği kontrol ediliyor..."
+ ];
+
+ const timer=setInterval(()=>{
+
+  progress+=Math.floor(Math.random()*3)+1;
+
+  if(progress>=100){
+
+   progress=100;
+   clearInterval(timer);
+
+   logs.innerHTML+="<br>⚠ TARAMA TAMAMLANDI!";
+   logs.innerHTML+="<br>⚠ 7 SAHTE TEHDİT TESPİT EDİLDİ!";
+
+   button.innerText="TARAMA TAMAMLANDI";
+  }
+
+  bar.style.width=progress+"%";
+  percent.innerText="%"+progress;
+
+  logs.innerHTML+="<br>"+messages[
+   Math.floor(Math.random()*messages.length)
+  ];
+
+  logs.scrollTop=logs.scrollHeight;
+
+ },180);
+
 }
 
 </script>
